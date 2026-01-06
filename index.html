@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Checklist Kiểm Tra Dịch Vụ Coworking</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .checklist-item { break-inside: avoid; }
+            body { background: white !important; }
+            .print-container { max-width: 100% !important; padding: 10px !important; }
+        }
+        
+        .print-only { display: none; }
+        
+        .option-btn {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .option-btn.tot {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #15803d;
+        }
+        
+        .option-btn.tot.active {
+            background: #22c55e;
+            color: white;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+        }
+        
+        .option-btn.dat {
+            background: #fef9c3;
+            border-color: #eab308;
+            color: #a16207;
+        }
+        
+        .option-btn.dat.active {
+            background: #eab308;
+            color: white;
+            box-shadow: 0 4px 12px rgba(234, 179, 8, 0.4);
+        }
+        
+        .option-btn.chuadat {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #b91c1c;
+        }
+        
+        .option-btn.chuadat.active {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+        
+        .branch-card {
+            transition: all 0.3s ease;
+        }
+        
+        .branch-card.active {
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.3);
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+        
+        .modal-overlay {
+            backdrop-filter: blur(4px);
+        }
+        
+        .rank-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 640px) {
+            .option-btn {
+                padding: 8px 10px !important;
+                font-size: 12px !important;
+            }
+            .checklist-item .item-img {
+                width: 70px !important;
+                height: 70px !important;
+            }
+        }
+        
+        .bottom-nav {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Image zoom styles */
+        .item-img {
+            cursor: pointer;
+            transition: transform 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        .item-img:active {
+            transform: scale(0.95);
+        }
+        
+        .image-zoom-modal {
+            animation: fadeIn 0.2s ease;
+        }
+        
+        .image-zoom-modal img {
+            animation: zoomIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        /* History item selectable */
+        .history-item {
+            transition: all 0.2s;
+        }
+        
+        .history-item.selected {
+            background: #fef2f2 !important;
+            border: 2px solid #ef4444;
+        }
+        
+        .history-item .select-check {
+            transition: all 0.2s;
+        }
+        
+        /* Ripple effect for touch */
+        .touch-ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .touch-ripple::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(0,0,0,0.1) 10%, transparent 10%);
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0;
+            transition: all 0.5s;
+        }
+        
+        .touch-ripple:active::after {
+            opacity: 1;
+            transform: scale(10);
+        }
+        
+        /* History detail modal animation */
+        #historyDetailModal > div > div {
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Status indicator pulse */
+        .status-indicator {
+            position: relative;
+        }
+        
+        .status-indicator.active::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 9999px;
+            animation: statusPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes statusPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+            50% { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen pb-20">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-blue-700 text-white sticky top-0 z-40 no-print shadow-lg">
+        <div class="max-w-4xl mx-auto px-3 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2" onclick="openLogoModal()">
+                    <img id="logoImg" src="https://via.placeholder.com/40x40/ffffff/3b82f6?text=CW" alt="Logo" class="w-10 h-10 rounded-lg object-cover cursor-pointer bg-white">
+                    <div>
+                        <h1 id="companyName" class="text-base font-bold leading-tight">COWORKING SPACE</h1>
+                        <p class="text-xs text-blue-200">Checklist hàng ngày</p>
+                    </div>
+                </div>
+                <button onclick="openSettingsModal()" class="p-2 bg-white/20 rounded-lg hover:bg-white/30 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Print Header -->
+    <div class="print-only p-4 border-b-2 border-gray-300 mb-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img id="logoImgPrint" src="https://via.placeholder.com/50x50/3b82f6/ffffff?text=CW" alt="Logo" class="w-14 h-14">
+                <div>
+                    <h1 id="companyNamePrint" class="text-xl font-bold">COWORKING SPACE</h1>
+                    <p class="text-gray-600">CHECKLIST KIỂM TRA DỊCH VỤ HÀNG NGÀY</p>
+                </div>
+            </div>
+            <div class="text-right text-sm">
+                <p class="font-semibold">Cơ sở: <span id="printBranch">_______________</span></p>
+                <p>Ngày: <span id="printDate">___/___/______</span></p>
+                <p>Người kiểm tra: <span id="printChecker">_______________</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Branch Selector -->
+    <div class="max-w-4xl mx-auto px-3 py-3 no-print">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="branchSelector">
+            <!-- Branches will be rendered here -->
+        </div>
+    </div>
+
+    <!-- Checker Info & Date -->
+    <div class="max-w-4xl mx-auto px-3 pb-3 no-print">
+        <div class="bg-white rounded-xl p-3 shadow-sm flex flex-col sm:flex-row gap-2">
+            <div class="flex-1">
+                <label class="text-xs text-gray-500 mb-1 block">Người kiểm tra</label>
+                <input type="text" id="checkerName" placeholder="Nhập tên của bạn" class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div class="flex-1">
+                <label class="text-xs text-gray-500 mb-1 block">Ngày kiểm tra</label>
+                <input type="date" id="checkDate" class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress & Score -->
+    <div class="max-w-4xl mx-auto px-3 pb-3 no-print">
+        <div class="bg-white rounded-xl p-3 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <div>
+                    <span class="text-sm font-medium text-gray-700">Tiến độ</span>
+                    <span id="progressText" class="text-xs text-gray-500 ml-2">0/0</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-gray-500">Điểm: </span>
+                    <span id="scoreText" class="text-lg font-bold text-blue-600">0</span>
+                    <span id="maxScoreText" class="text-xs text-gray-400">/0</span>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progressBar" class="bg-gradient-to-r from-blue-500 to-green-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="checklistContainer" class="max-w-4xl mx-auto px-3 print-container">
+        <!-- Categories will be rendered here -->
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 no-print bottom-nav shadow-lg">
+        <div class="max-w-4xl mx-auto flex">
+            <button onclick="showView('check')" id="navCheck" class="flex-1 py-3 flex flex-col items-center text-blue-600 touch-ripple">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                <span class="text-xs mt-1 font-medium">Kiểm tra</span>
+            </button>
+            <button onclick="showView('history')" id="navHistory" class="flex-1 py-3 flex flex-col items-center text-gray-400 touch-ripple">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-xs mt-1 font-medium">Lịch sử</span>
+            </button>
+            <button onclick="showView('ranking')" id="navRanking" class="flex-1 py-3 flex flex-col items-center text-gray-400 touch-ripple">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                <span class="text-xs mt-1 font-medium">Xếp hạng</span>
+            </button>
+            <button onclick="printChecklist()" class="flex-1 py-3 flex flex-col items-center text-gray-400 touch-ripple">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span class="text-xs mt-1 font-medium">In</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- History View -->
+    <div id="historyView" class="fixed inset-0 bg-gray-100 z-30 hidden overflow-y-auto pb-20">
+        <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-4 sticky top-0 z-10">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold">Lịch sử kiểm tra</h2>
+                    <p class="text-sm text-blue-200">Xem kết quả theo ngày</p>
+                </div>
+                <button id="deleteHistoryBtn" onclick="toggleDeleteMode()" class="hidden p-2 bg-white/20 rounded-lg hover:bg-white/30 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+            </div>
+        </div>
+        <div class="max-w-4xl mx-auto p-3">
+            <div class="flex gap-2 mb-3">
+                <select id="historyBranchFilter" onchange="renderHistory()" class="flex-1 px-3 py-2.5 border border-gray-200 rounded-lg bg-white text-sm">
+                    <option value="all">Tất cả cơ sở</option>
+                </select>
+                <button onclick="showDeleteOptions()" class="px-4 py-2.5 bg-red-500 text-white rounded-lg text-sm font-medium flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    Xóa
+                </button>
+            </div>
+            
+            <!-- Delete Mode Bar -->
+            <div id="deleteModeBar" class="hidden mb-3 p-3 bg-red-50 border border-red-200 rounded-xl">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="selectAllHistory" onchange="toggleSelectAll()" class="w-5 h-5 rounded">
+                        <span class="text-sm text-red-700">Chọn tất cả (<span id="selectedCount">0</span> đã chọn)</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="cancelDeleteMode()" class="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Hủy</button>
+                        <button onclick="deleteSelectedHistory()" class="px-3 py-1.5 text-sm bg-red-500 text-white rounded-lg">Xóa đã chọn</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="historyList" class="space-y-3">
+                <!-- History items -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Ranking View -->
+    <div id="rankingView" class="fixed inset-0 bg-gray-100 z-30 hidden overflow-y-auto pb-20">
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-4 sticky top-0 z-10">
+            <h2 class="text-lg font-bold">🏆 Bảng xếp hạng</h2>
+            <p class="text-sm text-amber-100">So sánh hiệu suất các cơ sở</p>
+        </div>
+        <div class="max-w-4xl mx-auto p-3">
+            <div class="flex gap-2 mb-4">
+                <button onclick="setRankingPeriod('day')" id="rankDay" class="flex-1 py-2.5 px-4 rounded-lg font-medium text-sm tab-btn active">Hôm nay</button>
+                <button onclick="setRankingPeriod('week')" id="rankWeek" class="flex-1 py-2.5 px-4 rounded-lg font-medium text-sm tab-btn bg-white">Tuần này</button>
+                <button onclick="setRankingPeriod('month')" id="rankMonth" class="flex-1 py-2.5 px-4 rounded-lg font-medium text-sm tab-btn bg-white">Tháng này</button>
+            </div>
+            <div id="rankingList" class="space-y-3">
+                <!-- Ranking items -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Zoom Modal -->
+    <div id="imageZoomModal" class="fixed inset-0 bg-black/90 z-[60] hidden flex items-center justify-center p-4 image-zoom-modal" onclick="closeImageZoom()">
+        <button class="absolute top-4 right-4 text-white p-2 bg-black/50 rounded-full" onclick="closeImageZoom()">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <div class="text-center" onclick="event.stopPropagation()">
+            <img id="zoomedImage" src="" alt="Zoomed" class="max-w-full max-h-[80vh] rounded-lg shadow-2xl">
+            <p id="zoomedImageTitle" class="text-white mt-3 text-lg font-medium"></p>
+            <p id="zoomedImageDesc" class="text-gray-300 mt-1 text-sm"></p>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/50 modal-overlay hidden z-50 overflow-y-auto">
+        <div class="min-h-screen flex items-start justify-center p-3 py-10">
+            <div class="bg-white rounded-2xl w-full max-w-2xl overflow-hidden">
+                <div class="p-4 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
+                    <h2 class="text-lg font-bold text-gray-800">⚙️ Cài đặt</h2>
+                    <button onclick="closeSettingsModal()" class="p-2 hover:bg-gray-100 rounded-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                
+                <!-- Settings Tabs -->
+                <div class="flex border-b">
+                    <button onclick="showSettingsTab('branches')" id="tabBranches" class="flex-1 py-3 text-sm font-medium text-blue-600 border-b-2 border-blue-600">Cơ sở</button>
+                    <button onclick="showSettingsTab('categories')" id="tabCategories" class="flex-1 py-3 text-sm font-medium text-gray-500">Hạng mục</button>
+                </div>
+                
+                <div class="p-4 overflow-y-auto max-h-[60vh]">
+                    <!-- Branches Settings -->
+                    <div id="branchesSettings">
+                        <div id="branchesContent" class="space-y-3">
+                            <!-- Branches will be rendered here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Categories Settings -->
+                    <div id="categoriesSettings" class="hidden">
+                        <div class="mb-3 p-3 bg-blue-50 rounded-lg">
+                            <label class="text-sm font-medium text-blue-800">Đang chỉnh sửa cơ sở:</label>
+                            <select id="editBranchSelect" onchange="renderCategoriesSettings()" class="w-full mt-1 px-3 py-2 border border-blue-200 rounded-lg">
+                            </select>
+                        </div>
+                        <div id="categoriesContent">
+                            <!-- Categories will be rendered here -->
+                        </div>
+                        <button onclick="addNewCategory()" class="mt-3 w-full py-3 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-blue-500 hover:text-blue-500 transition flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            Thêm hạng mục
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-4 border-t border-gray-200 flex gap-2">
+                    <button onclick="resetToDefault()" class="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition text-sm">Reset mặc định</button>
+                    <div class="flex-1"></div>
+                    <button onclick="closeSettingsModal()" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm">Hủy</button>
+                    <button onclick="saveSettings()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logo Modal -->
+    <div id="logoModal" class="fixed inset-0 bg-black/50 modal-overlay hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-5">
+            <h3 class="text-lg font-bold mb-4">🏢 Thông tin công ty</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tên công ty</label>
+                    <input type="text" id="companyNameInput" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">URL Logo</label>
+                    <input type="text" id="logoUrlInput" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm" placeholder="https://...">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Hoặc tải lên từ máy</label>
+                    <input type="file" id="logoFileInput" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-600 file:font-medium">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button onclick="closeLogoModal()" class="px-4 py-2.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">Hủy</button>
+                <button onclick="saveLogo()" class="px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Upload Modal -->
+    <div id="imageUploadModal" class="fixed inset-0 bg-black/50 modal-overlay hidden z-[55] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-5">
+            <h3 class="text-lg font-bold mb-4">📷 Thay đổi hình ảnh</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">URL hình ảnh</label>
+                    <input type="text" id="imageUrlInput" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm" placeholder="https://...">
+                </div>
+                <div class="text-center text-gray-400 text-sm">hoặc</div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tải lên từ máy</label>
+                    <input type="file" id="imageFileInput" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-600 file:font-medium">
+                </div>
+                <div id="imagePreviewContainer" class="hidden">
+                    <p class="text-sm text-gray-500 mb-1">Xem trước:</p>
+                    <img id="imagePreview" src="" class="w-full h-32 object-cover rounded-lg border">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button onclick="closeImageUploadModal()" class="px-4 py-2.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">Hủy</button>
+                <button onclick="saveItemImage()" class="px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Modal -->
+    <div id="passwordModal" class="fixed inset-0 bg-black/50 modal-overlay hidden z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-5">
+            <h3 class="text-lg font-bold mb-2">🔐 Xác nhận xóa</h3>
+            <p class="text-sm text-gray-500 mb-4">Nhập mật khẩu để xóa dữ liệu lịch sử</p>
+            <div class="space-y-3">
+                <div>
+                    <input type="password" id="deletePassword" placeholder="Nhập mật khẩu..." class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                </div>
+                <p id="passwordError" class="text-red-500 text-sm hidden">Mật khẩu không đúng!</p>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button onclick="closePasswordModal()" class="px-4 py-2.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">Hủy</button>
+                <button onclick="confirmDeleteWithPassword()" class="px-4 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Detail Modal -->
+    <div id="historyDetailModal" class="fixed inset-0 bg-black/50 modal-overlay hidden z-[55] overflow-y-auto">
+        <div class="min-h-screen flex items-start justify-center p-3 py-6">
+            <div class="bg-white rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
+                <!-- Header -->
+                <div id="historyDetailHeader" class="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 sticky top-0 z-10">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold flex items-center gap-2">
+                                <span id="detailBranchIcon">🏢</span>
+                                <span id="detailBranchName">Cơ sở</span>
+                            </h3>
+                            <p class="text-sm text-blue-200 mt-1">
+                                📅 <span id="detailDate"></span> • 👤 <span id="detailChecker"></span>
+                            </p>
+                        </div>
+                        <button onclick="closeHistoryDetail()" class="p-2 bg-white/20 rounded-lg hover:bg-white/30 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                    <!-- Score Summary -->
+                    <div class="mt-3 bg-white/20 rounded-xl p-3 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-blue-100">Tổng điểm</p>
+                            <p class="text-2xl font-bold"><span id="detailScore">0</span>/<span id="detailMaxScore">0</span></p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-blue-100">Tỷ lệ hoàn thành</p>
+                            <p id="detailPercent" class="text-3xl font-bold">0%</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Content -->
+                <div id="historyDetailContent" class="p-4 space-y-4">
+                    <!-- Categories and items will be rendered here -->
+                </div>
+                
+                <!-- Footer -->
+                <div class="p-4 border-t border-gray-200 bg-gray-50">
+                    <div class="flex gap-3 justify-center text-xs">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                            <span>Tốt (3đ)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                            <span>Đạt (2đ)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                            <span>Chưa đạt (0đ)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-gray-300"></span>
+                            <span>Chưa check</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Confirmation -->
+    <div id="saveConfirm" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-full shadow-lg hidden z-50 no-print">
+        <div class="flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span>Đã lưu thành công!</span>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation -->
+    <div id="deleteConfirm" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-6 py-3 rounded-full shadow-lg hidden z-50 no-print">
+        <div class="flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            <span id="deleteConfirmText">Đã xóa thành công!</span>
+        </div>
+    </div>
+
+    <!-- Floating Save Button -->
+    <button id="saveBtn" onclick="saveChecklist()" class="fixed bottom-24 right-4 w-14 h-14 bg-green-500 text-white rounded-full shadow-lg flex items-center justify-center z-40 no-print hover:bg-green-600 transition transform hover:scale-105 active:scale-95">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+    </button>
+
+    <script>
+        // Admin password
+        const ADMIN_PASSWORD = 'hitaland';
+        
+        // Default data structure
+        const defaultData = {
+            companyName: "COWORKING SPACE",
+            logoUrl: "https://via.placeholder.com/40x40/3b82f6/ffffff?text=CW",
+            currentBranch: 0,
+            branches: [
+                { id: 0, name: "Cơ sở Quận 1", icon: "🏢", color: "#3b82f6" },
+                { id: 1, name: "Cơ sở Quận 3", icon: "🏬", color: "#8b5cf6" },
+                { id: 2, name: "Cơ sở Quận 7", icon: "🏛️", color: "#06b6d4" },
+                { id: 3, name: "Cơ sở Thủ Đức", icon: "🏗️", color: "#f59e0b" }
+            ],
+            branchData: {}
+        };
+
+        const defaultCategories = [
+            {
+                id: 1, name: "Khu vực Lễ tân", icon: "🏢",
+                items: [
+                    { id: 1, name: "Quầy lễ tân", description: "Sạch sẽ, gọn gàng, tài liệu ngăn nắp", image: "https://images.unsplash.com/photo-1497366216548-37526070297c?w=300&h=200&fit=crop", status: null },
+                    { id: 2, name: "Khu vực chờ", description: "Ghế sofa sạch, bàn không có rác", image: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=300&h=200&fit=crop", status: null },
+                    { id: 3, name: "Cây xanh trang trí", description: "Tưới nước, lau lá, không có lá vàng", image: "https://images.unsplash.com/photo-1545239705-1564e58b9e4a?w=300&h=200&fit=crop", status: null }
+                ]
+            },
+            {
+                id: 2, name: "Phòng họp", icon: "🎯",
+                items: [
+                    { id: 1, name: "Bàn họp & Ghế", description: "Lau sạch, ghế xếp ngay ngắn", image: "https://images.unsplash.com/photo-1431540015161-0bf868a2d407?w=300&h=200&fit=crop", status: null },
+                    { id: 2, name: "Thiết bị trình chiếu", description: "TV/Projector hoạt động, remote đầy pin", image: "https://images.unsplash.com/photo-1517502884422-41eaead166d4?w=300&h=200&fit=crop", status: null },
+                    { id: 3, name: "Bảng trắng & Bút", description: "Bảng sạch, bút viết được", image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=300&h=200&fit=crop", status: null },
+                    { id: 4, name: "Điều hòa & Ánh sáng", description: "Nhiệt độ 24-26°C, đèn sáng đều", image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=300&h=200&fit=crop", status: null }
+                ]
+            },
+            {
+                id: 3, name: "Không gian làm việc", icon: "💻",
+                items: [
+                    { id: 1, name: "Bàn làm việc", description: "Mặt bàn sạch, ổ cắm điện hoạt động", image: "https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?w=300&h=200&fit=crop", status: null },
+                    { id: 2, name: "Ghế làm việc", description: "Ghế sạch, điều chỉnh được", image: "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?w=300&h=200&fit=crop", status: null },
+                    { id: 3, name: "WiFi & Internet", description: "Tốc độ ổn định >100Mbps", image: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=300&h=200&fit=crop", status: null }
+                ]
+            },
+            {
+                id: 4, name: "Nhà vệ sinh", icon: "🚻",
+                items: [
+                    { id: 1, name: "Bồn cầu & Lavabo", description: "Sạch sẽ, không mùi, nước chảy tốt", image: "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=300&h=200&fit=crop", status: null },
+                    { id: 2, name: "Giấy & Xà phòng", description: "Đủ giấy, xà phòng, khăn lau tay", image: "https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=300&h=200&fit=crop", status: null },
+                    { id: 3, name: "Sàn & Gương", description: "Sàn khô, gương sạch không ố", image: "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=300&h=200&fit=crop", status: null },
+                    { id: 4, name: "Thùng rác", description: "Đã đổ, có túi mới, nắp đóng kín", image: "https://images.unsplash.com/photo-1605600659908-0ef719419d41?w=300&h=200&fit=crop", status: null }
+                ]
+            },
+            {
+                id: 5, name: "Pantry / Bếp", icon: "☕",
+                items: [
+                    { id: 1, name: "Máy pha cà phê", description: "Hoạt động tốt, đủ cà phê/sữa", image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&h=200&fit=crop", status: null },
+                    { id: 2, name: "Tủ lạnh", description: "Sạch, không thực phẩm hết hạn", image: "https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?w=300&h=200&fit=crop", status: null },
+                    { id: 3, name: "Bồn rửa & Mặt bếp", description: "Không chén bát bẩn, mặt bếp sạch", image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=300&h=200&fit=crop", status: null }
+                ]
+            },
+            {
+                id: 6, name: "An ninh & An toàn", icon: "🔒",
+                items: [
+                    { id: 1, name: "Hệ thống CCTV", description: "Camera hoạt động, hình ảnh rõ", image: "https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=300&h=200&fit=crop", status: null },
+                    { id: 2, name: "Bình chữa cháy", description: "Còn hạn, vị trí dễ thấy", image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&h=200&fit=crop", status: null },
+                    { id: 3, name: "Lối thoát hiểm", description: "Biển báo sáng, lối đi thông", image: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop", status: null }
+                ]
+            }
+        ];
+
+        let appData = JSON.parse(localStorage.getItem('coworkingChecklistV2')) || JSON.parse(JSON.stringify(defaultData));
+        let historyData = JSON.parse(localStorage.getItem('coworkingHistory')) || [];
+        let currentView = 'check';
+        let rankingPeriod = 'day';
+        let deleteMode = false;
+        let selectedHistoryIds = new Set();
+        let currentEditingImage = null;
+        let longPressTimer = null;
+
+        // Initialize branch data if not exists
+        function initBranchData() {
+            appData.branches.forEach(branch => {
+                if (!appData.branchData[branch.id]) {
+                    appData.branchData[branch.id] = JSON.parse(JSON.stringify(defaultCategories));
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initBranchData();
+            document.getElementById('checkDate').valueAsDate = new Date();
+            
+            const savedChecker = localStorage.getItem('checkerName');
+            if (savedChecker) {
+                document.getElementById('checkerName').value = savedChecker;
+            }
+            
+            renderBranchSelector();
+            renderChecklist();
+            updateProgress();
+            updateLogo();
+            
+            // Image file preview
+            document.getElementById('imageFileInput').addEventListener('change', function(e) {
+                if (this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        document.getElementById('imagePreview').src = e.target.result;
+                        document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+        });
+
+        function updateLogo() {
+            document.getElementById('logoImg').src = appData.logoUrl;
+            document.getElementById('logoImgPrint').src = appData.logoUrl;
+            document.getElementById('companyName').textContent = appData.companyName;
+            document.getElementById('companyNamePrint').textContent = appData.companyName;
+        }
+
+        function renderBranchSelector() {
+            const container = document.getElementById('branchSelector');
+            container.innerHTML = appData.branches.map(branch => `
+                <div onclick="selectBranch(${branch.id})" class="branch-card cursor-pointer bg-white rounded-xl p-3 shadow-sm border-2 ${appData.currentBranch === branch.id ? 'border-blue-500 active' : 'border-transparent'} touch-ripple" style="${appData.currentBranch === branch.id ? `border-color: ${branch.color}` : ''}">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">${branch.icon}</span>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-sm text-gray-800 truncate">${branch.name}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectBranch(branchId) {
+            appData.currentBranch = branchId;
+            renderBranchSelector();
+            renderChecklist();
+            updateProgress();
+        }
+
+        function getCurrentCategories() {
+            return appData.branchData[appData.currentBranch] || [];
+        }
+
+        // Image zoom functions
+        function openImageZoom(imageSrc, title, description) {
+            document.getElementById('zoomedImage').src = imageSrc;
+            document.getElementById('zoomedImageTitle').textContent = title;
+            document.getElementById('zoomedImageDesc').textContent = description;
+            document.getElementById('imageZoomModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageZoom() {
+            document.getElementById('imageZoomModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function handleImageLongPress(e, imageSrc, title, description) {
+            e.preventDefault();
+            longPressTimer = setTimeout(() => {
+                openImageZoom(imageSrc, title, description);
+            }, 300);
+        }
+
+        function cancelLongPress() {
+            if (longPressTimer) {
+                clearTimeout(longPressTimer);
+                longPressTimer = null;
+            }
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklistContainer');
+            const categories = getCurrentCategories();
+            const branch = appData.branches.find(b => b.id === appData.currentBranch);
+            
+            document.getElementById('printBranch').textContent = branch?.name || '';
+            document.getElementById('printDate').textContent = new Date(document.getElementById('checkDate').value).toLocaleDateString('vi-VN');
+            document.getElementById('printChecker').textContent = document.getElementById('checkerName').value || '_______________';
+            
+            container.innerHTML = categories.map(category => `
+                <div class="bg-white rounded-xl shadow-sm mb-4 overflow-hidden">
+                    <div class="px-4 py-3 border-b border-gray-100 flex items-center gap-2" style="background: linear-gradient(135deg, ${branch?.color || '#3b82f6'}15, ${branch?.color || '#3b82f6'}05)">
+                        <span class="text-xl">${category.icon}</span>
+                        <h2 class="font-bold text-gray-800 flex-1">${category.name}</h2>
+                        <span class="text-xs px-2 py-1 rounded-full" style="background: ${branch?.color || '#3b82f6'}20; color: ${branch?.color || '#3b82f6'}">
+                            ${category.items.filter(i => i.status).length}/${category.items.length}
+                        </span>
+                    </div>
+                    <div class="divide-y divide-gray-100">
+                        ${category.items.map(item => `
+                            <div class="checklist-item p-3 ${item.status === 'tot' ? 'bg-green-50' : item.status === 'dat' ? 'bg-yellow-50' : item.status === 'chuadat' ? 'bg-red-50' : ''}">
+                                <div class="flex gap-3">
+                                    <img 
+                                        src="${item.image}" 
+                                        alt="${item.name}" 
+                                        class="item-img w-20 h-20 rounded-lg object-cover flex-shrink-0 shadow-sm"
+                                        onclick="openImageZoom('${item.image}', '${item.name.replace(/'/g, "\\'")}', '${item.description.replace(/'/g, "\\'")}')"
+                                        ontouchstart="handleImageLongPress(event, '${item.image}', '${item.name.replace(/'/g, "\\'")}', '${item.description.replace(/'/g, "\\'")}')"
+                                        ontouchend="cancelLongPress()"
+                                        ontouchmove="cancelLongPress()"
+                                        onerror="this.src='https://via.placeholder.com/80x80/e5e7eb/9ca3af?text=No+Image'"
+                                    >
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="font-semibold text-gray-800 text-sm">${item.name}</h3>
+                                        <p class="text-xs text-gray-500 mt-0.5 line-clamp-2">${item.description}</p>
+                                        <div class="flex gap-1.5 mt-2 no-print flex-wrap">
+                                            <button onclick="setStatus(${category.id}, ${item.id}, 'tot')" class="option-btn tot ${item.status === 'tot' ? 'active' : ''} px-3 py-2 rounded-lg border-2 text-xs font-semibold">
+                                                ✓ Tốt (3đ)
+                                            </button>
+                                            <button onclick="setStatus(${category.id}, ${item.id}, 'dat')" class="option-btn dat ${item.status === 'dat' ? 'active' : ''} px-3 py-2 rounded-lg border-2 text-xs font-semibold">
+                                                ○ Đạt (2đ)
+                                            </button>
+                                            <button onclick="setStatus(${category.id}, ${item.id}, 'chuadat')" class="option-btn chuadat ${item.status === 'chuadat' ? 'active' : ''} px-3 py-2 rounded-lg border-2 text-xs font-semibold">
+                                                ✗ Chưa đạt
+                                            </button>
+                                        </div>
+                                        <div class="print-only mt-2 flex gap-4 text-xs">
+                                            <label class="flex items-center gap-1"><span class="w-4 h-4 border-2 border-gray-400 inline-block"></span> Tốt</label>
+                                            <label class="flex items-center gap-1"><span class="w-4 h-4 border-2 border-gray-400 inline-block"></span> Đạt</label>
+                                            <label class="flex items-center gap-1"><span class="w-4 h-4 border-2 border-gray-400 inline-block"></span> Chưa đạt</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add tip for image zoom
+            if (categories.length > 0) {
+                container.innerHTML += `
+                    <div class="text-center text-xs text-gray-400 py-2 no-print">
+                        💡 Nhấn vào ảnh để phóng to xem chi tiết
+                    </div>
+                `;
+            }
+        }
+
+        function setStatus(categoryId, itemId, status) {
+            const categories = getCurrentCategories();
+            const category = categories.find(c => c.id === categoryId);
+            const item = category.items.find(i => i.id === itemId);
+            item.status = item.status === status ? null : status;
+            renderChecklist();
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const categories = getCurrentCategories();
+            const total = categories.reduce((sum, c) => sum + c.items.length, 0);
+            const checked = categories.reduce((sum, c) => sum + c.items.filter(i => i.status).length, 0);
+            const score = categories.reduce((sum, c) => sum + c.items.reduce((s, i) => s + (i.status === 'tot' ? 3 : i.status === 'dat' ? 2 : 0), 0), 0);
+            const maxScore = total * 3;
+            const percent = total > 0 ? (checked / total * 100) : 0;
+            
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressText').textContent = `${checked}/${total}`;
+            document.getElementById('scoreText').textContent = score;
+            document.getElementById('maxScoreText').textContent = `/${maxScore}`;
+        }
+
+        function saveChecklist() {
+            const checkerName = document.getElementById('checkerName').value.trim();
+            const checkDate = document.getElementById('checkDate').value;
+            
+            if (!checkerName) {
+                alert('Vui lòng nhập tên người kiểm tra!');
+                document.getElementById('checkerName').focus();
+                return;
+            }
+            
+            localStorage.setItem('checkerName', checkerName);
+            
+            const categories = getCurrentCategories();
+            const branch = appData.branches.find(b => b.id === appData.currentBranch);
+            const score = categories.reduce((sum, c) => sum + c.items.reduce((s, i) => s + (i.status === 'tot' ? 3 : i.status === 'dat' ? 2 : 0), 0), 0);
+            const maxScore = categories.reduce((sum, c) => sum + c.items.length, 0) * 3;
+            const checkedCount = categories.reduce((sum, c) => sum + c.items.filter(i => i.status).length, 0);
+            const totalCount = categories.reduce((sum, c) => sum + c.items.length, 0);
+            
+            const record = {
+                id: Date.now(),
+                branchId: appData.currentBranch,
+                branchName: branch.name,
+                checkerName: checkerName,
+                date: checkDate,
+                score: score,
+                maxScore: maxScore,
+                checkedCount: checkedCount,
+                totalCount: totalCount,
+                details: JSON.parse(JSON.stringify(categories)),
+                createdAt: new Date().toISOString()
+            };
+            
+            const existingIndex = historyData.findIndex(h => h.branchId === appData.currentBranch && h.date === checkDate);
+            if (existingIndex >= 0) {
+                historyData[existingIndex] = record;
+            } else {
+                historyData.unshift(record);
+            }
+            
+            historyData = historyData.slice(0, 100);
+            
+            localStorage.setItem('coworkingChecklistV2', JSON.stringify(appData));
+            localStorage.setItem('coworkingHistory', JSON.stringify(historyData));
+            
+            const confirm = document.getElementById('saveConfirm');
+            confirm.classList.remove('hidden');
+            setTimeout(() => confirm.classList.add('hidden'), 2000);
+            
+            categories.forEach(c => c.items.forEach(i => i.status = null));
+            renderChecklist();
+            updateProgress();
+        }
+
+        function showView(view) {
+            currentView = view;
+            
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.replace('text-blue-600', 'text-gray-400'));
+            document.getElementById('nav' + view.charAt(0).toUpperCase() + view.slice(1)).classList.replace('text-gray-400', 'text-blue-600');
+            
+            document.getElementById('historyView').classList.toggle('hidden', view !== 'history');
+            document.getElementById('rankingView').classList.toggle('hidden', view !== 'ranking');
+            document.getElementById('checklistContainer').classList.toggle('hidden', view !== 'check');
+            document.getElementById('saveBtn').classList.toggle('hidden', view !== 'check');
+            
+            if (view === 'history') {
+                cancelDeleteMode();
+                renderHistoryFilter();
+                renderHistory();
+            } else if (view === 'ranking') {
+                renderRanking();
+            }
+        }
+
+        function renderHistoryFilter() {
+            const select = document.getElementById('historyBranchFilter');
+            select.innerHTML = `<option value="all">Tất cả cơ sở</option>` +
+                appData.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+        }
+
+        // Delete history functions
+        function showDeleteOptions() {
+            document.getElementById('passwordModal').classList.remove('hidden');
+            document.getElementById('deletePassword').value = '';
+            document.getElementById('passwordError').classList.add('hidden');
+            document.getElementById('deletePassword').focus();
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+        }
+
+        function confirmDeleteWithPassword() {
+            const password = document.getElementById('deletePassword').value;
+            if (password === ADMIN_PASSWORD) {
+                closePasswordModal();
+                enableDeleteMode();
+            } else {
+                document.getElementById('passwordError').classList.remove('hidden');
+                document.getElementById('deletePassword').value = '';
+                document.getElementById('deletePassword').focus();
+            }
+        }
+
+        function enableDeleteMode() {
+            deleteMode = true;
+            selectedHistoryIds.clear();
+            document.getElementById('deleteModeBar').classList.remove('hidden');
+            renderHistory();
+        }
+
+        function cancelDeleteMode() {
+            deleteMode = false;
+            selectedHistoryIds.clear();
+            document.getElementById('deleteModeBar').classList.add('hidden');
+            document.getElementById('selectAllHistory').checked = false;
+            renderHistory();
+        }
+
+        function toggleHistorySelection(id) {
+            if (!deleteMode) return;
+            
+            if (selectedHistoryIds.has(id)) {
+                selectedHistoryIds.delete(id);
+            } else {
+                selectedHistoryIds.add(id);
+            }
+            updateSelectedCount();
+            renderHistory();
+        }
+
+        function toggleSelectAll() {
+            const checkbox = document.getElementById('selectAllHistory');
+            const filter = document.getElementById('historyBranchFilter').value;
+            let filtered = historyData;
+            if (filter !== 'all') {
+                filtered = historyData.filter(h => h.branchId === parseInt(filter));
+            }
+            
+            if (checkbox.checked) {
+                filtered.forEach(h => selectedHistoryIds.add(h.id));
+            } else {
+                selectedHistoryIds.clear();
+            }
+            updateSelectedCount();
+            renderHistory();
+        }
+
+        function updateSelectedCount() {
+            document.getElementById('selectedCount').textContent = selectedHistoryIds.size;
+        }
+
+        function deleteSelectedHistory() {
+            if (selectedHistoryIds.size === 0) {
+                alert('Vui lòng chọn ít nhất 1 mục để xóa!');
+                return;
+            }
+            
+            if (confirm(`Bạn có chắc muốn xóa ${selectedHistoryIds.size} mục đã chọn?`)) {
+                historyData = historyData.filter(h => !selectedHistoryIds.has(h.id));
+                localStorage.setItem('coworkingHistory', JSON.stringify(historyData));
+                
+                const confirmMsg = document.getElementById('deleteConfirm');
+                document.getElementById('deleteConfirmText').textContent = `Đã xóa ${selectedHistoryIds.size} mục!`;
+                confirmMsg.classList.remove('hidden');
+                setTimeout(() => confirmMsg.classList.add('hidden'), 2000);
+                
+                cancelDeleteMode();
+                renderHistory();
+            }
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            const filter = document.getElementById('historyBranchFilter').value;
+            
+            let filtered = historyData;
+            if (filter !== 'all') {
+                filtered = historyData.filter(h => h.branchId === parseInt(filter));
+            }
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-gray-500">
+                        <svg class="w-16 h-16 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                        <p>Chưa có lịch sử kiểm tra</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = filtered.map(record => {
+                const percent = Math.round(record.score / record.maxScore * 100);
+                const branch = appData.branches.find(b => b.id === record.branchId);
+                const isSelected = selectedHistoryIds.has(record.id);
+                
+                return `
+                    <div class="history-item bg-white rounded-xl p-4 shadow-sm cursor-pointer hover:shadow-md transition ${isSelected ? 'selected' : ''}" onclick="${deleteMode ? `toggleHistorySelection(${record.id})` : `openHistoryDetail(${record.id})`}">
+                        <div class="flex items-start gap-3">
+                            ${deleteMode ? `
+                                <div class="flex-shrink-0 pt-1">
+                                    <div class="w-6 h-6 rounded-full border-2 ${isSelected ? 'bg-red-500 border-red-500' : 'border-gray-300'} flex items-center justify-center">
+                                        ${isSelected ? '<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                                    </div>
+                                </div>
+                            ` : ''}
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between mb-2">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-lg">${branch?.icon || '🏢'}</span>
+                                            <span class="font-bold text-gray-800">${record.branchName}</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mt-1">
+                                            📅 ${new Date(record.date).toLocaleDateString('vi-VN')} • 
+                                            👤 ${record.checkerName}
+                                        </p>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-2xl font-bold" style="color: ${percent >= 80 ? '#22c55e' : percent >= 50 ? '#eab308' : '#ef4444'}">${percent}%</div>
+                                        <div class="text-xs text-gray-500">${record.score}/${record.maxScore} điểm</div>
+                                    </div>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="h-2 rounded-full" style="width: ${percent}%; background: ${percent >= 80 ? '#22c55e' : percent >= 50 ? '#eab308' : '#ef4444'}"></div>
+                                </div>
+                                ${!deleteMode ? `
+                                <div class="mt-2 flex items-center justify-end text-xs text-blue-500">
+                                    <span>Xem chi tiết</span>
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // History Detail Functions
+        function openHistoryDetail(recordId) {
+            const record = historyData.find(h => h.id === recordId);
+            if (!record) return;
+            
+            const branch = appData.branches.find(b => b.id === record.branchId);
+            const percent = Math.round(record.score / record.maxScore * 100);
+            
+            // Update header info
+            document.getElementById('detailBranchIcon').textContent = branch?.icon || '🏢';
+            document.getElementById('detailBranchName').textContent = record.branchName;
+            document.getElementById('detailDate').textContent = new Date(record.date).toLocaleDateString('vi-VN');
+            document.getElementById('detailChecker').textContent = record.checkerName;
+            document.getElementById('detailScore').textContent = record.score;
+            document.getElementById('detailMaxScore').textContent = record.maxScore;
+            document.getElementById('detailPercent').textContent = percent + '%';
+            
+            // Update header color based on score
+            const header = document.getElementById('historyDetailHeader');
+            if (percent >= 80) {
+                header.className = 'bg-gradient-to-r from-green-600 to-green-700 text-white p-4 sticky top-0 z-10';
+            } else if (percent >= 50) {
+                header.className = 'bg-gradient-to-r from-yellow-500 to-amber-500 text-white p-4 sticky top-0 z-10';
+            } else {
+                header.className = 'bg-gradient-to-r from-red-500 to-red-600 text-white p-4 sticky top-0 z-10';
+            }
+            
+            // Render detail content
+            const container = document.getElementById('historyDetailContent');
+            
+            if (!record.details || record.details.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <p>Không có dữ liệu chi tiết</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = record.details.map(category => {
+                    const categoryScore = category.items.reduce((sum, item) => {
+                        return sum + (item.status === 'tot' ? 3 : item.status === 'dat' ? 2 : 0);
+                    }, 0);
+                    const categoryMaxScore = category.items.length * 3;
+                    const categoryPercent = categoryMaxScore > 0 ? Math.round(categoryScore / categoryMaxScore * 100) : 0;
+                    
+                    return `
+                        <div class="bg-gray-50 rounded-xl overflow-hidden">
+                            <div class="px-4 py-3 bg-gray-100 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xl">${category.icon}</span>
+                                    <h4 class="font-bold text-gray-800">${category.name}</h4>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-sm font-semibold" style="color: ${categoryPercent >= 80 ? '#22c55e' : categoryPercent >= 50 ? '#eab308' : '#ef4444'}">${categoryScore}/${categoryMaxScore}</span>
+                                    <span class="text-xs text-gray-500 ml-1">(${categoryPercent}%)</span>
+                                </div>
+                            </div>
+                            <div class="divide-y divide-gray-200">
+                                ${category.items.map(item => {
+                                    const statusColor = item.status === 'tot' ? 'bg-green-500' : 
+                                                       item.status === 'dat' ? 'bg-yellow-500' : 
+                                                       item.status === 'chuadat' ? 'bg-red-500' : 'bg-gray-300';
+                                    const statusText = item.status === 'tot' ? 'Tốt' : 
+                                                       item.status === 'dat' ? 'Đạt' : 
+                                                       item.status === 'chuadat' ? 'Chưa đạt' : 'Chưa check';
+                                    const statusBg = item.status === 'tot' ? 'bg-green-50' : 
+                                                    item.status === 'dat' ? 'bg-yellow-50' : 
+                                                    item.status === 'chuadat' ? 'bg-red-50' : 'bg-white';
+                                    const points = item.status === 'tot' ? '3đ' : 
+                                                  item.status === 'dat' ? '2đ' : 
+                                                  item.status === 'chuadat' ? '0đ' : '-';
+                                    
+                                    return `
+                                        <div class="p-3 ${statusBg}">
+                                            <div class="flex items-center gap-3">
+                                                <img src="${item.image}" alt="${item.name}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 cursor-pointer" onclick="openImageZoom('${item.image}', '${item.name.replace(/'/g, "\\'")}', '${item.description.replace(/'/g, "\\'")}')" onerror="this.src='https://via.placeholder.com/48x48/e5e7eb/9ca3af?text=?'">
+                                                <div class="flex-1 min-w-0">
+                                                    <h5 class="font-medium text-gray-800 text-sm">${item.name}</h5>
+                                                    <p class="text-xs text-gray-500 truncate">${item.description}</p>
+                                                </div>
+                                                <div class="flex items-center gap-2 flex-shrink-0">
+                                                    <span class="text-xs font-semibold text-gray-600">${points}</span>
+                                                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full ${statusBg} border ${item.status === 'tot' ? 'border-green-300' : item.status === 'dat' ? 'border-yellow-300' : item.status === 'chuadat' ? 'border-red-300' : 'border-gray-300'}">
+                                                        <span class="w-2 h-2 rounded-full ${statusColor}"></span>
+                                                        <span class="text-xs font-medium ${item.status === 'tot' ? 'text-green-700' : item.status === 'dat' ? 'text-yellow-700' : item.status === 'chuadat' ? 'text-red-700' : 'text-gray-500'}">${statusText}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            // Show modal
+            document.getElementById('historyDetailModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeHistoryDetail() {
+            document.getElementById('historyDetailModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function setRankingPeriod(period) {
+            rankingPeriod = period;
+            document.querySelectorAll('#rankingView .tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('rank' + period.charAt(0).toUpperCase() + period.slice(1)).classList.add('active');
+            renderRanking();
+        }
+
+        function renderRanking() {
+            const container = document.getElementById('rankingList');
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            
+            let filtered = historyData.filter(h => {
+                const recordDate = new Date(h.date);
+                if (rankingPeriod === 'day') {
+                    return h.date === today;
+                } else if (rankingPeriod === 'week') {
+                    const weekAgo = new Date(now);
+                    weekAgo.setDate(weekAgo.getDate() - 7);
+                    return recordDate >= weekAgo;
+                } else {
+                    const monthAgo = new Date(now);
+                    monthAgo.setMonth(monthAgo.getMonth() - 1);
+                    return recordDate >= monthAgo;
+                }
+            });
+            
+            const branchScores = {};
+            appData.branches.forEach(b => {
+                branchScores[b.id] = { branch: b, totalScore: 0, maxScore: 0, count: 0 };
+            });
+            
+            filtered.forEach(h => {
+                if (branchScores[h.branchId]) {
+                    branchScores[h.branchId].totalScore += h.score;
+                    branchScores[h.branchId].maxScore += h.maxScore;
+                    branchScores[h.branchId].count++;
+                }
+            });
+            
+            const ranking = Object.values(branchScores)
+                .map(b => ({
+                    ...b,
+                    percent: b.maxScore > 0 ? Math.round(b.totalScore / b.maxScore * 100) : 0
+                }))
+                .sort((a, b) => b.percent - a.percent);
+            
+            const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+            const periodText = rankingPeriod === 'day' ? 'hôm nay' : rankingPeriod === 'week' ? 'tuần này' : 'tháng này';
+            
+            if (ranking.every(r => r.count === 0)) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-gray-500">
+                        <span class="text-5xl mb-3 block">🏆</span>
+                        <p>Chưa có dữ liệu ${periodText}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = ranking.map((r, idx) => `
+                <div class="bg-white rounded-xl p-4 shadow-sm ${idx === 0 && r.count > 0 ? 'ring-2 ring-amber-400' : ''}">
+                    <div class="flex items-center gap-3">
+                        <div class="text-3xl ${idx === 0 && r.count > 0 ? 'rank-badge' : ''}">${medals[idx] || '🏅'}</div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">${r.branch.icon}</span>
+                                <span class="font-bold text-gray-800">${r.branch.name}</span>
+                            </div>
+                            <p class="text-xs text-gray-500">${r.count} lần kiểm tra ${periodText}</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold" style="color: ${r.percent >= 80 ? '#22c55e' : r.percent >= 50 ? '#eab308' : r.count > 0 ? '#ef4444' : '#9ca3af'}">${r.count > 0 ? r.percent + '%' : '-'}</div>
+                            <div class="text-xs text-gray-500">${r.totalScore}/${r.maxScore}</div>
+                        </div>
+                    </div>
+                    ${r.count > 0 ? `
+                    <div class="mt-2 w-full bg-gray-200 rounded-full h-2">
+                        <div class="h-2 rounded-full transition-all" style="width: ${r.percent}%; background: ${r.percent >= 80 ? '#22c55e' : r.percent >= 50 ? '#eab308' : '#ef4444'}"></div>
+                    </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function printChecklist() {
+            window.print();
+        }
+
+        // Settings
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+            showSettingsTab('branches');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function showSettingsTab(tab) {
+            document.getElementById('branchesSettings').classList.toggle('hidden', tab !== 'branches');
+            document.getElementById('categoriesSettings').classList.toggle('hidden', tab !== 'categories');
+            document.getElementById('tabBranches').classList.toggle('text-blue-600', tab === 'branches');
+            document.getElementById('tabBranches').classList.toggle('border-blue-600', tab === 'branches');
+            document.getElementById('tabBranches').classList.toggle('text-gray-500', tab !== 'branches');
+            document.getElementById('tabBranches').classList.toggle('border-transparent', tab !== 'branches');
+            document.getElementById('tabCategories').classList.toggle('text-blue-600', tab === 'categories');
+            document.getElementById('tabCategories').classList.toggle('border-blue-600', tab === 'categories');
+            document.getElementById('tabCategories').classList.toggle('text-gray-500', tab !== 'categories');
+            document.getElementById('tabCategories').classList.toggle('border-transparent', tab !== 'categories');
+            
+            if (tab === 'branches') {
+                renderBranchesSettings();
+            } else {
+                populateEditBranchSelect();
+                renderCategoriesSettings();
+            }
+        }
+
+        function renderBranchesSettings() {
+            const container = document.getElementById('branchesContent');
+            container.innerHTML = appData.branches.map((branch, idx) => `
+                <div class="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
+                    <input type="text" value="${branch.icon}" class="w-12 text-center text-xl border rounded-lg py-2" maxlength="2" onchange="updateBranch(${branch.id}, 'icon', this.value)">
+                    <input type="text" value="${branch.name}" class="flex-1 px-3 py-2 border rounded-lg text-sm" onchange="updateBranch(${branch.id}, 'name', this.value)">
+                    <input type="color" value="${branch.color}" class="w-10 h-10 rounded cursor-pointer" onchange="updateBranch(${branch.id}, 'color', this.value)">
+                </div>
+            `).join('');
+        }
+
+        function updateBranch(branchId, field, value) {
+            const branch = appData.branches.find(b => b.id === branchId);
+            branch[field] = value;
+        }
+
+        function populateEditBranchSelect() {
+            const select = document.getElementById('editBranchSelect');
+            select.innerHTML = appData.branches.map(b => 
+                `<option value="${b.id}" ${b.id === appData.currentBranch ? 'selected' : ''}>${b.icon} ${b.name}</option>`
+            ).join('');
+        }
+
+        function renderCategoriesSettings() {
+            const branchId = parseInt(document.getElementById('editBranchSelect').value);
+            const categories = appData.branchData[branchId] || [];
+            const container = document.getElementById('categoriesContent');
+            
+            container.innerHTML = categories.map(category => `
+                <div class="border border-gray-200 rounded-xl mb-3 overflow-hidden">
+                    <div class="bg-gray-50 px-3 py-2 flex items-center gap-2">
+                        <input type="text" value="${category.icon}" class="w-10 text-center text-lg border rounded py-1" maxlength="2" onchange="updateCategory(${branchId}, ${category.id}, 'icon', this.value)">
+                        <input type="text" value="${category.name}" class="flex-1 px-2 py-1 border rounded text-sm font-semibold" onchange="updateCategory(${branchId}, ${category.id}, 'name', this.value)">
+                        <button onclick="deleteCategory(${branchId}, ${category.id})" class="p-1.5 text-red-500 hover:bg-red-50 rounded">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                    <div class="p-3 space-y-2">
+                        ${category.items.map(item => `
+                            <div class="flex items-start gap-2 p-2 bg-gray-50 rounded-lg">
+                                <img src="${item.image}" class="w-14 h-14 rounded object-cover cursor-pointer border-2 border-dashed border-gray-300 hover:border-blue-500" onclick="openImageUploadModal(${branchId}, ${category.id}, ${item.id})" title="Click để đổi hình">
+                                <div class="flex-1 space-y-1">
+                                    <input type="text" value="${item.name}" class="w-full px-2 py-1.5 border rounded text-xs font-medium" onchange="updateItem(${branchId}, ${category.id}, ${item.id}, 'name', this.value)">
+                                    <input type="text" value="${item.description}" class="w-full px-2 py-1.5 border rounded text-xs" onchange="updateItem(${branchId}, ${category.id}, ${item.id}, 'description', this.value)">
+                                </div>
+                                <button onclick="deleteItem(${branchId}, ${category.id}, ${item.id})" class="p-1 text-red-400 hover:text-red-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                </button>
+                            </div>
+                        `).join('')}
+                        <button onclick="addNewItem(${branchId}, ${category.id})" class="w-full py-2 border border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-blue-400 hover:text-blue-500 text-xs">
+                            + Thêm mục
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateCategory(branchId, catId, field, value) {
+            const category = appData.branchData[branchId].find(c => c.id === catId);
+            category[field] = value;
+        }
+
+        function updateItem(branchId, catId, itemId, field, value) {
+            const category = appData.branchData[branchId].find(c => c.id === catId);
+            const item = category.items.find(i => i.id === itemId);
+            item[field] = value;
+        }
+
+        function deleteCategory(branchId, catId) {
+            if (confirm('Xóa hạng mục này?')) {
+                appData.branchData[branchId] = appData.branchData[branchId].filter(c => c.id !== catId);
+                renderCategoriesSettings();
+            }
+        }
+
+        function deleteItem(branchId, catId, itemId) {
+            const category = appData.branchData[branchId].find(c => c.id === catId);
+            category.items = category.items.filter(i => i.id !== itemId);
+            renderCategoriesSettings();
+        }
+
+        function addNewCategory() {
+            const branchId = parseInt(document.getElementById('editBranchSelect').value);
+            const categories = appData.branchData[branchId];
+            const newId = Math.max(...categories.map(c => c.id), 0) + 1;
+            categories.push({
+                id: newId,
+                name: "Hạng mục mới",
+                icon: "📋",
+                items: []
+            });
+            renderCategoriesSettings();
+        }
+
+        function addNewItem(branchId, catId) {
+            const category = appData.branchData[branchId].find(c => c.id === catId);
+            const newId = Math.max(...category.items.map(i => i.id), 0) + 1;
+            category.items.push({
+                id: newId,
+                name: "Mục kiểm tra mới",
+                description: "Mô tả tiêu chuẩn",
+                image: "https://via.placeholder.com/100x100/e5e7eb/9ca3af?text=New",
+                status: null
+            });
+            renderCategoriesSettings();
+        }
+
+        // Image upload modal
+        function openImageUploadModal(branchId, catId, itemId) {
+            currentEditingImage = { branchId, catId, itemId };
+            document.getElementById('imageUrlInput').value = '';
+            document.getElementById('imageFileInput').value = '';
+            document.getElementById('imagePreviewContainer').classList.add('hidden');
+            document.getElementById('imageUploadModal').classList.remove('hidden');
+        }
+
+        function closeImageUploadModal() {
+            document.getElementById('imageUploadModal').classList.add('hidden');
+            currentEditingImage = null;
+        }
+
+        function saveItemImage() {
+            if (!currentEditingImage) return;
+            
+            const { branchId, catId, itemId } = currentEditingImage;
+            const urlInput = document.getElementById('imageUrlInput').value.trim();
+            const fileInput = document.getElementById('imageFileInput');
+            
+            if (fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    updateItem(branchId, catId, itemId, 'image', e.target.result);
+                    renderCategoriesSettings();
+                    closeImageUploadModal();
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else if (urlInput) {
+                updateItem(branchId, catId, itemId, 'image', urlInput);
+                renderCategoriesSettings();
+                closeImageUploadModal();
+            } else {
+                alert('Vui lòng nhập URL hoặc chọn file hình ảnh!');
+            }
+        }
+
+        function saveSettings() {
+            localStorage.setItem('coworkingChecklistV2', JSON.stringify(appData));
+            renderBranchSelector();
+            renderChecklist();
+            updateProgress();
+            closeSettingsModal();
+        }
+
+        function resetToDefault() {
+            if (confirm('Reset tất cả về mặc định? Dữ liệu hiện tại sẽ bị xóa!')) {
+                appData = JSON.parse(JSON.stringify(defaultData));
+                initBranchData();
+                localStorage.setItem('coworkingChecklistV2', JSON.stringify(appData));
+                renderBranchSelector();
+                renderChecklist();
+                updateProgress();
+                updateLogo();
+                closeSettingsModal();
+            }
+        }
+
+        // Logo Modal
+        function openLogoModal() {
+            document.getElementById('logoModal').classList.remove('hidden');
+            document.getElementById('companyNameInput').value = appData.companyName;
+            document.getElementById('logoUrlInput').value = appData.logoUrl;
+        }
+
+        function closeLogoModal() {
+            document.getElementById('logoModal').classList.add('hidden');
+        }
+
+        function saveLogo() {
+            const name = document.getElementById('companyNameInput').value;
+            const url = document.getElementById('logoUrlInput').value;
+            const fileInput = document.getElementById('logoFileInput');
+            
+            if (name) appData.companyName = name;
+            
+            if (fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    appData.logoUrl = e.target.result;
+                    updateLogo();
+                    localStorage.setItem('coworkingChecklistV2', JSON.stringify(appData));
+                    closeLogoModal();
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else if (url) {
+                appData.logoUrl = url;
+                updateLogo();
+                localStorage.setItem('coworkingChecklistV2', JSON.stringify(appData));
+                closeLogoModal();
+            } else {
+                updateLogo();
+                localStorage.setItem('coworkingChecklistV2', JSON.stringify(appData));
+                closeLogoModal();
+            }
+        }
+
+        // Keyboard events for modals
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeImageZoom();
+                closePasswordModal();
+                closeImageUploadModal();
+                closeHistoryDetail();
+            }
+            if (e.key === 'Enter' && !document.getElementById('passwordModal').classList.contains('hidden')) {
+                confirmDeleteWithPassword();
+            }
+        });
+    </script>
+</body>
+</html>
